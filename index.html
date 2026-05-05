@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="chatbot.css" />
 </head>
 <body>
 
@@ -1119,6 +1120,43 @@
     observer.observe(modalBuyBtn, { attributes: true, attributeFilter: ['href'] });
   });
 </script>
+
+<!-- ==========================================
+     CHATBOT WIDGET
+     ========================================== -->
+<div id="mokshita-chat-widget-container">
+    <button id="mokshita-chat-btn" aria-label="Open Chat">
+        <span class="cb-tooltip">Need help choosing a product?</span>
+        <span class="cb-badge" id="cb-badge" style="display: none;">1</span>
+        <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/></svg>
+    </button>
+
+    <div id="mokshita-chat-window">
+        <div class="chat-header">
+            <div class="chat-title">
+                <strong>Mokshita Assistant</strong>
+                <span>Art & Experiences</span>
+            </div>
+            <button class="chat-close" id="mokshita-close-btn" aria-label="Close Chat">
+                <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+            </button>
+        </div>
+
+        <div class="chat-body" id="chat-body">
+            <div class="chat-typing-indicator" id="chat-typing-indicator">
+                <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+        </div>
+
+        <div class="chat-footer">
+            <input type="text" class="chat-input" id="chat-input" placeholder="Ask about products, travel, etc..." autocomplete="off">
+            <button class="chat-send" id="chat-send-btn" aria-label="Send">
+                <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
+<script src="modules/chatbot.js"></script>
 
 </body>
 </html>
