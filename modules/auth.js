@@ -4,25 +4,41 @@
 window.App = window.App || {};
 
 window.App.Auth = (function() {
-    // Runtime dependency check
-    if (!window.supabaseClient) {
-        console.error('[App.Auth] ERROR: supabaseClient is missing. Ensure supabaseClient.js is loaded before modules/auth.js.');
-        if (window.App.UI) window.App.UI.showError('Critical Error: Database client missing.');
-    }
-
-    const db = window.supabaseClient;
+    const API_BASE_URL = (window.CONFIG && window.CONFIG.API_BASE) ? window.CONFIG.API_BASE : 'http://localhost:8000/api/v1';
 
     return {
         /**
          * Fetch current session/user. Returns { session, user, error }
          */
         getCurrentUser: async function() {
-            if (!db) return { error: 'Database not initialized' };
+            const token = localStorage.getItem('access_token');
+            if (!token) return { error: 'No token', session: null, user: null };
+
             try {
-                const { data: { session }, error } = await db.auth.getSession();
-                return { session, user: session ? session.user : null, error };
+                const response = await fetch(`${API_BASE_URL}/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!response.ok) {
+                    localStorage.removeItem('access_token');
+                    return { error: 'Invalid token', session: null, user: null };
+                }
+                const user = await response.json();
+                // Map flat structure to Supabase structure for backwards compatibility
+                user.user_metadata = {
+                    full_name: user.full_name,
+                    phone: user.phone,
+                    address_line: user.address_line,
+                    city: user.city,
+                    state: user.state,
+                    pincode: user.pincode,
+                    country: user.country
+                };
+                // Fallback for created_at if missing
+                user.created_at = user.created_at || new Date().toISOString();
+                
+                return { session: { user }, user, error: null };
             } catch (err) {
-                return { error: err };
+                return { error: err, session: null, user: null };
             }
         },
 
@@ -31,12 +47,12 @@ window.App.Auth = (function() {
          * @param {string} redirectUrl - where to send guest users
          */
         requireAuth: async function(redirectUrl = 'login.html') {
-            const { session, error } = await this.getCurrentUser();
-            if (error || !session) {
+            const { user, error } = await this.getCurrentUser();
+            if (error || !user) {
                 window.location.replace(redirectUrl);
                 return null;
             }
-            return session.user;
+            return user;
         },
 
         /**
@@ -44,8 +60,8 @@ window.App.Auth = (function() {
          * @param {string} redirectUrl - where to send logged-in users
          */
         requireGuest: async function(redirectUrl = 'account.html') {
-            const { session } = await this.getCurrentUser();
-            if (session) {
+            const { user } = await this.getCurrentUser();
+            if (user) {
                 window.location.replace(redirectUrl);
                 return null;
             }
@@ -53,8 +69,7 @@ window.App.Auth = (function() {
         },
 
         logout: async function(redirectUrl = 'index.html') {
-            if (!db) return;
-            await db.auth.signOut();
+            localStorage.removeItem('access_token');
             if (redirectUrl) {
                 window.location.replace(redirectUrl);
             }
